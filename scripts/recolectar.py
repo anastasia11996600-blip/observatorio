@@ -30,6 +30,9 @@ from urllib.parse import urljoin, urlparse, unquote
 import requests
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import noticias_mpf  # noqa: E402
+
 RAIZ = Path(__file__).resolve().parent.parent
 CONFIG = RAIZ / "config" / "fuentes.yml"
 DIR_DATOS = RAIZ / "data"
@@ -117,17 +120,50 @@ def recursos_ckan(portal, dataset):
     return paquete, paquete.get("resources", [])
 
 
+def registrar_problema(fuente, resumen, mensaje):
+    """Las fuentes marcadas como opcionales no ponen la ejecución en rojo."""
+    if fuente.get("opcional"):
+        resumen["avisos"].append(mensaje + " (fuente opcional)")
+    else:
+        resumen["errores"].append(mensaje)
+
+
+def buscar_candidatos(fuente):
+    """Si el dataset cambió de nombre, busca en el portal los que se le parecen."""
+    if not fuente.get("busqueda"):
+        return []
+    try:
+        url = f"{fuente['portal'].rstrip('/')}/api/3/action/package_search"
+        datos = pedir(url, intentos=1, params={"q": fuente["busqueda"], "rows": 5}).json()
+        return [f"{p['name']} ({p.get('title', '')})" for p in datos["result"]["results"]]
+    except Exception:
+        return []
+
+
 def procesar_dataset(fuente, estado, resumen):
     fid = fuente["id"]
     formatos = {f.lower() for f in fuente.get("formatos", ["csv"])}
     filtro = re.compile(fuente["filtro_nombre"], re.I) if fuente.get("filtro_nombre") else None
 
-    try:
-        paquete, recursos = recursos_ckan(fuente["portal"], fuente["dataset"])
-    except Exception as e:
+    # "dataset" puede ser un nombre o una lista de nombres posibles: se prueba en orden
+    nombres = fuente["dataset"] if isinstance(fuente["dataset"], list) else [fuente["dataset"]]
+    paquete = recursos = error = None
+    for nombre in nombres:
+        try:
+            paquete, recursos = recursos_ckan(fuente["portal"], nombre)
+            fuente["dataset_usado"] = nombre
+            break
+        except Exception as e:
+            error = e
+    if paquete is None:
+        e = error
         anotar_historial({"fecha_utc": AHORA, "fuente": fid, "estado": "ERROR_PORTAL",
                           "detalle": str(e)[:300]})
-        resumen["errores"].append(f"{fid}: no se pudo consultar el portal ({e})")
+        mensaje = f"{fid}: no se pudo consultar el portal ({e})"
+        candidatos = buscar_candidatos(fuente)
+        if candidatos:
+            mensaje += " | Datasets parecidos en el portal: " + " ; ".join(candidatos)
+        registrar_problema(fuente, resumen, mensaje)
         return
 
     elegidos = []
@@ -142,7 +178,7 @@ def procesar_dataset(fuente, estado, resumen):
         elegidos.append(r)
 
     if not elegidos:
-        resumen["errores"].append(f"{fid}: el dataset no tiene archivos que coincidan con el filtro")
+        registrar_problema(fuente, resumen, f"{fid}: el dataset no tiene archivos que coincidan con el filtro")
         anotar_historial({"fecha_utc": AHORA, "fuente": fid, "estado": "SIN_ARCHIVOS"})
         return
 
@@ -165,7 +201,7 @@ def procesar_recurso(fuente, paquete, recurso, estado, resumen):
     except Exception as e:
         fila.update(estado="ERROR_DESCARGA", detalle=str(e)[:300])
         anotar_historial(fila)
-        resumen["errores"].append(f"{clave}: no se pudo descargar ({e})")
+        registrar_problema(fuente, resumen, f"{clave}: no se pudo descargar ({e})")
         return
 
     huella = hashlib.sha256(contenido).hexdigest()
@@ -221,7 +257,7 @@ def procesar_recurso(fuente, paquete, recurso, estado, resumen):
 
     estado["recursos"][clave] = {
         "fuente": fuente["nombre"], "organismo": fuente["organismo"],
-        "dataset_url": f"{fuente['portal'].rstrip('/')}/dataset/{fuente['dataset']}",
+        "dataset_url": f"{fuente['portal'].rstrip('/')}/dataset/{fuente['dataset_usado']}",
         "recurso": recurso.get("name"), "url": url, "sha256": huella,
         "filas": filas, "columnas": columnas,
         "codificacion_original": codificacion, "separador_original": separador,
@@ -263,8 +299,19 @@ def procesar_documentos(fuente, estado, resumen):
         p.feed(html)
         for h in p.hrefs:
             completo = urljoin(pagina, h)
-            if completo.lower().split("?")[0].endswith(".pdf") and patron.search(completo):
+            archivo = unquote(Path(urlparse(completo).path).name)
+            if archivo.lower().endswith(".pdf") and patron.search(archivo):
                 encontrados.add(completo)
+
+    # Quita documentos guardados antes que ya no cumplen el criterio
+    for url in list(estado["documentos"]):
+        info = estado["documentos"][url]
+        if info.get("fuente") == fuente["nombre"]:
+            archivo = unquote(Path(urlparse(url).path).name)
+            if not patron.search(archivo):
+                (RAIZ / info["archivo"]).unlink(missing_ok=True)
+                del estado["documentos"][url]
+                resumen["avisos"].append(f"{fid}: se quitó {archivo} (no es un informe)")
 
     destino = DIR_DOCS / fid
     for url in sorted(encontrados):
@@ -325,6 +372,11 @@ def main():
         procesar_dataset(fuente, estado, resumen)
     for fuente in config.get("documentos", []):
         procesar_documentos(fuente, estado, resumen)
+    for fuente in config.get("noticias_oficiales", []):
+        try:
+            noticias_mpf.recolectar(fuente, pedir, DIR_DATOS, DIR_REG, AHORA, resumen)
+        except Exception as e:
+            resumen["errores"].append(f"{fuente['id']}: falló la recolección ({e})")
 
     estado["ultima_ejecucion_utc"] = AHORA
     ESTADO.write_text(json.dumps(estado, ensure_ascii=False, indent=2), encoding="utf-8")
