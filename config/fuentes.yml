@@ -4,12 +4,38 @@
 # dataset, así no depende de enlaces fijos que pueden cambiar.
 
 datasets:
-  - id: snic_provincias_departamentos
-    nombre: "SNIC - Estadísticas criminales por provincias y departamentos"
+  # En 2026 el SNIC reemplazó el dataset combinado "por Provincias y Departamentos"
+  # por datasets separados. Se listan los nombres posibles de cada uno en el portal.
+  - id: snic_departamental
+    nombre: "SNIC - Departamental. Estadísticas criminales por departamentos"
     organismo: "Ministerio de Seguridad Nacional - Dirección Nacional de Estadística Criminal"
     portal: https://datos.gob.ar
-    dataset: seguridad-estadisticas-criminales-republica-argentina-por-provincias-departamentos
+    dataset:
+      - seguridad-snic-departamental-estadisticas-criminales-republica-argentina-por-departamentos
+      - snic-departamental-estadisticas-criminales-en-la-republica-argentina-por-departamentos
     formatos: [csv]
+    busqueda: "SNIC departamental estadisticas criminales"
+
+  - id: snic_provincial
+    nombre: "SNIC - Provincial. Estadísticas criminales por provincias"
+    organismo: "Ministerio de Seguridad Nacional - Dirección Nacional de Estadística Criminal"
+    portal: https://datos.gob.ar
+    dataset:
+      - seguridad-snic-provincial-estadisticas-criminales-republica-argentina-por-provincias
+      - seguridad-snic---provincial-estadisticas-criminales-republica-argentina-por-provincias
+      - snic-provincial-estadisticas-criminales-en-la-republica-argentina-por-provincias
+    formatos: [csv]
+    busqueda: "SNIC provincial estadisticas criminales"
+
+  - id: snic_total_pais
+    nombre: "SNIC - Total país. Estadísticas criminales en la República Argentina"
+    organismo: "Ministerio de Seguridad Nacional - Dirección Nacional de Estadística Criminal"
+    portal: https://datos.gob.ar
+    dataset:
+      - seguridad_1
+      - snic-total-pais-estadisticas-criminales-en-la-republica-argentina
+    formatos: [csv]
+    busqueda: "SNIC total pais estadisticas criminales"
 
   - id: snic_homicidios_sat
     nombre: "SNIC - Homicidios dolosos (Sistema de Alerta Temprana)"
@@ -24,6 +50,9 @@ datasets:
     portal: https://datos.gob.ar
     dataset: seguridad-delitos-contra-propiedad-sistema-alerta-temprana-estadisticas-criminales
     formatos: [csv]
+    # El enlace CSV publicado en el portal devolvió "no encontrado" (17/12/2026).
+    # Mientras siga así, el error se informa como aviso y no pone la ejecución en rojo.
+    opcional: true
 
   - id: caba_delitos
     nombre: "CABA - Delitos (Mapa del Delito)"
@@ -41,6 +70,19 @@ documentos:
     organismo: "Ministerio Público Fiscal de la Nación - Procuraduría de Narcocriminalidad"
     paginas:
       - https://www.mpf.gob.ar/procunar/
-      - https://www.mpf.gob.ar/procunar/informes/
-    # Solo se guardan PDF cuyo enlace contenga alguna de estas palabras
-    patron_pdf: "(?i)procunar|narcocriminalidad|informe-de-gesti"
+    # Solo se guardan PDF cuyo NOMBRE DE ARCHIVO contenga "informe"
+    # (así se descartan diplomas, certificados, etc.)
+    patron_pdf: "(?i)informe"
+
+# Casos comunicados oficialmente por el Ministerio Público Fiscal de la Nación.
+# No es una estadística completa: son los casos que el MPF difunde.
+noticias_oficiales:
+  - id: mpf_casos
+    nombre: "MPF - Casos comunicados en fiscales.gob.ar"
+    organismo: "Ministerio Público Fiscal de la Nación - Dirección de Comunicación Institucional"
+    sitio: https://www.fiscales.gob.ar
+    secciones: [narcocriminalidad, crimen-organizado, trata]
+    # Páginas del listado a recorrer por sección (unas 10 notas por página).
+    # En las ejecuciones siguientes se detiene sola al llegar a notas ya guardadas.
+    paginas_max: 30
+    pausa_segundos: 0.5
