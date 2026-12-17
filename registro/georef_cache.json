@@ -1,0 +1,511 @@
+{
+ "concordia": [
+  {
+   "localidad": "Concordia",
+   "provincia": "Entre Ríos",
+   "lat": -31.3974508914818,
+   "lon": -58.0172034297914
+  },
+  {
+   "localidad": "Concordia",
+   "provincia": "Entre Ríos",
+   "lat": -31.3919648167661,
+   "lon": -58.0170077848337
+  }
+ ],
+ "jujuy": [],
+ "neuquen": [
+  {
+   "localidad": "Neuquén",
+   "provincia": "Neuquén",
+   "lat": -38.9518288206176,
+   "lon": -68.0591813073308
+  }
+ ],
+ "rafaela": [
+  {
+   "localidad": "Rafaela",
+   "provincia": "Santa Fe",
+   "lat": -31.2526675330419,
+   "lon": -61.4916615599108
+  }
+ ],
+ "rosario": [
+  {
+   "localidad": "Rosario",
+   "provincia": "Santa Fe",
+   "lat": -32.9472133838031,
+   "lon": -60.6331755763544
+  }
+ ],
+ "san juan": [
+  {
+   "localidad": "San Juan",
+   "provincia": "San Juan",
+   "lat": -31.5372590360945,
+   "lon": -68.5250172058885
+  }
+ ],
+ "santa rosa": [
+  {
+   "localidad": "Santa Rosa",
+   "provincia": "Catamarca",
+   "lat": -28.4425610943667,
+   "lon": -65.710838370244
+  },
+  {
+   "localidad": "Santa Rosa",
+   "provincia": "Buenos Aires",
+   "lat": -34.9608453849923,
+   "lon": -58.7287624590067
+  },
+  {
+   "localidad": "Santa Rosa",
+   "provincia": "Corrientes",
+   "lat": -28.2672789123962,
+   "lon": -58.122724375144
+  },
+  {
+   "localidad": "Santa Rosa",
+   "provincia": "La Pampa",
+   "lat": -36.6204011947334,
+   "lon": -64.2906300356297
+  },
+  {
+   "localidad": "Santa Rosa",
+   "provincia": "Mendoza",
+   "lat": -33.2540738388994,
+   "lon": -68.1506620411735
+  },
+  {
+   "localidad": "Santa Rosa",
+   "provincia": "Salta",
+   "lat": -24.0251788626155,
+   "lon": -63.0822483282419
+  }
+ ],
+ "tartagal": [
+  {
+   "localidad": "Tartagal",
+   "provincia": "Salta",
+   "lat": -22.5168183262948,
+   "lon": -63.8056049178567
+  },
+  {
+   "localidad": "Tartagal",
+   "provincia": "Santa Fe",
+   "lat": -28.6710544649968,
+   "lon": -59.8480856379029
+  }
+ ],
+ "tucuman": [],
+ "azul": [
+  {
+   "localidad": "Azul",
+   "provincia": "Buenos Aires",
+   "lat": -36.777446999956,
+   "lon": -59.8634430458016
+  }
+ ],
+ "misiones": [],
+ "rio gallegos": [
+  {
+   "localidad": "Río Gallegos",
+   "provincia": "Santa Cruz",
+   "lat": -51.6234632663739,
+   "lon": -69.2158645331237
+  }
+ ],
+ "salta": [
+  {
+   "localidad": "Salta",
+   "provincia": "Salta",
+   "lat": -24.7831983811283,
+   "lon": -65.4102509654276
+  },
+  {
+   "localidad": "Salta",
+   "provincia": "Salta",
+   "lat": -24.7892720320797,
+   "lon": -65.4102860355135
+  }
+ ],
+ "comodoro rivadavia": [
+  {
+   "localidad": "Comodoro Rivadavia",
+   "provincia": "Chubut",
+   "lat": -45.8625644045819,
+   "lon": -67.494000786158
+  },
+  {
+   "localidad": "Comodoro Rivadavia",
+   "provincia": "Chubut",
+   "lat": -45.8654181470148,
+   "lon": -67.4821597739457
+  }
+ ],
+ "corrientes": [
+  {
+   "localidad": "Corrientes",
+   "provincia": "Corrientes",
+   "lat": -27.4633450136008,
+   "lon": -58.8394728460849
+  }
+ ],
+ "mar del plata": [
+  {
+   "localidad": "Mar del Plata",
+   "provincia": "Buenos Aires",
+   "lat": -38.0064494189987,
+   "lon": -57.5438377776641
+  },
+  {
+   "localidad": "Mar del Plata",
+   "provincia": "Buenos Aires",
+   "lat": -37.9976105753936,
+   "lon": -57.5481622151141
+  }
+ ],
+ "oran": [],
+ "san luis": [
+  {
+   "localidad": "San Luis",
+   "provincia": "San Luis",
+   "lat": -33.3020864829706,
+   "lon": -66.336854573535
+  }
+ ],
+ "obera": [
+  {
+   "localidad": "Oberá",
+   "provincia": "Misiones",
+   "lat": -27.4867909555976,
+   "lon": -55.1200569831231
+  }
+ ],
+ "posadas": [
+  {
+   "localidad": "Posadas",
+   "provincia": "Misiones",
+   "lat": -27.3664259799962,
+   "lon": -55.8939802751923
+  }
+ ],
+ "san nicolas": [
+  {
+   "localidad": "San Nicolás",
+   "provincia": "La Rioja",
+   "lat": -29.1150368268577,
+   "lon": -67.4735990523789
+  },
+  {
+   "localidad": "San Nicolás",
+   "provincia": "Ciudad Autónoma de Buenos Aires",
+   "lat": -34.6037699996038,
+   "lon": -58.3815970890394
+  }
+ ],
+ "bahia blanca": [
+  {
+   "localidad": "Bahía Blanca",
+   "provincia": "Buenos Aires",
+   "lat": -38.7227702772442,
+   "lon": -62.2727419998288
+  },
+  {
+   "localidad": "Bahía Blanca",
+   "provincia": "Buenos Aires",
+   "lat": -38.7176050908517,
+   "lon": -62.2654469343276
+  }
+ ],
+ "cordoba": [
+  {
+   "localidad": "Córdoba",
+   "provincia": "Córdoba",
+   "lat": -31.4150461523809,
+   "lon": -64.1791140755104
+  },
+  {
+   "localidad": "Córdoba",
+   "provincia": "Córdoba",
+   "lat": -31.416804474519,
+   "lon": -64.1836065316143
+  }
+ ],
+ "resistencia": [
+  {
+   "localidad": "Resistencia",
+   "provincia": "Chaco",
+   "lat": -27.4510757112285,
+   "lon": -58.9864835287395
+  }
+ ],
+ "rio grande": [
+  {
+   "localidad": "Río Grande",
+   "provincia": "Tierra del Fuego, Antártida e Islas del Atlántico Sur",
+   "lat": -53.7863260891398,
+   "lon": -67.6963281355519
+  }
+ ],
+ "parana": [
+  {
+   "localidad": "Paraná",
+   "provincia": "Entre Ríos",
+   "lat": -31.7401601621031,
+   "lon": -60.5274260494443
+  }
+ ],
+ "goya": [
+  {
+   "localidad": "Goya",
+   "provincia": "Corrientes",
+   "lat": -29.1400763814368,
+   "lon": -59.2598912571001
+  }
+ ],
+ "formosa": [
+  {
+   "localidad": "Formosa",
+   "provincia": "Formosa",
+   "lat": -26.185008983147,
+   "lon": -58.1748964834654
+  }
+ ],
+ "zapala": [
+  {
+   "localidad": "Zapala",
+   "provincia": "Neuquén",
+   "lat": -38.9029343545295,
+   "lon": -70.0642112166622
+  }
+ ],
+ "la pampa": [
+  {
+   "localidad": "La Pampa",
+   "provincia": "Córdoba",
+   "lat": -30.9422303821288,
+   "lon": -64.2769351162808
+  }
+ ],
+ "paso de los libres": [
+  {
+   "localidad": "Paso de los Libres",
+   "provincia": "Corrientes",
+   "lat": -29.7137148107283,
+   "lon": -57.085405398509
+  }
+ ],
+ "general roca": [
+  {
+   "localidad": "General Roca",
+   "provincia": "Río Negro",
+   "lat": -39.031513068627,
+   "lon": -67.5779901574242
+  },
+  {
+   "localidad": "General Roca",
+   "provincia": "Córdoba",
+   "lat": -32.7308774807212,
+   "lon": -61.9158266714317
+  },
+  {
+   "localidad": "General Roca",
+   "provincia": "Río Negro",
+   "lat": -39.0268198469087,
+   "lon": -67.5748364925931
+  }
+ ],
+ "caleta olivia": [
+  {
+   "localidad": "Caleta Olivia",
+   "provincia": "Santa Cruz",
+   "lat": -46.4478465229957,
+   "lon": -67.5227409022738
+  }
+ ],
+ "concepcion del uruguay": [
+  {
+   "localidad": "Concepción del Uruguay",
+   "provincia": "Entre Ríos",
+   "lat": -32.4846612655344,
+   "lon": -58.2321207793941
+  }
+ ],
+ "mendoza": [
+  {
+   "localidad": "Mendoza",
+   "provincia": "Mendoza",
+   "lat": -32.8897325533642,
+   "lon": -68.8444442314254
+  }
+ ],
+ "venado tuerto": [
+  {
+   "localidad": "Venado Tuerto",
+   "provincia": "Santa Fe",
+   "lat": -33.7454991566739,
+   "lon": -61.9687335249201
+  }
+ ],
+ "villa mercedes": [
+  {
+   "localidad": "Villa Mercedes",
+   "provincia": "San Luis",
+   "lat": -33.6803646800407,
+   "lon": -65.4697478338235
+  },
+  {
+   "localidad": "Villa Mercedes",
+   "provincia": "San Juan",
+   "lat": -30.1083743833509,
+   "lon": -68.7032002577732
+  },
+  {
+   "localidad": "Villa Mercedes",
+   "provincia": "San Luis",
+   "lat": -33.6744709836311,
+   "lon": -65.4621977799621
+  }
+ ],
+ "san isidro": [
+  {
+   "localidad": "San Isidro",
+   "provincia": "Buenos Aires",
+   "lat": -34.469882653323,
+   "lon": -58.5112940171937
+  },
+  {
+   "localidad": "San Isidro",
+   "provincia": "Catamarca",
+   "lat": -28.4596664737849,
+   "lon": -65.7258927919472
+  },
+  {
+   "localidad": "San Isidro",
+   "provincia": "Buenos Aires",
+   "lat": -34.4664285221917,
+   "lon": -58.5096898131462
+  },
+  {
+   "localidad": "San Isidro",
+   "provincia": "Catamarca",
+   "lat": -28.4577533988573,
+   "lon": -65.7249760445606
+  },
+  {
+   "localidad": "San Isidro",
+   "provincia": "Jujuy",
+   "lat": -24.5560811977564,
+   "lon": -64.9420666962449
+  },
+  {
+   "localidad": "San Isidro",
+   "provincia": "San Juan",
+   "lat": -30.1412160266656,
+   "lon": -68.7058856208801
+  },
+  {
+   "localidad": "San Isidro",
+   "provincia": "San Juan",
+   "lat": -31.4871486162169,
+   "lon": -68.3247865269356
+  }
+ ],
+ "hurlingham": [
+  {
+   "localidad": "Hurlingham",
+   "provincia": "Buenos Aires",
+   "lat": -34.5898383931687,
+   "lon": -58.6374166101562
+  },
+  {
+   "localidad": "Hurlingham",
+   "provincia": "Buenos Aires",
+   "lat": -34.5898718839379,
+   "lon": -58.637441025941
+  }
+ ],
+ "santa fe": [
+  {
+   "localidad": "Santa Fe",
+   "provincia": "Santa Fe",
+   "lat": -31.6574749533861,
+   "lon": -60.7104784410123
+  }
+ ],
+ "caso punta stage": [],
+ "la plata": [
+  {
+   "localidad": "La Plata",
+   "provincia": "Buenos Aires",
+   "lat": -34.9154959630273,
+   "lon": -57.9479884807815
+  },
+  {
+   "localidad": "La Plata",
+   "provincia": "Buenos Aires",
+   "lat": -34.9213519183204,
+   "lon": -57.9545026451864
+  }
+ ],
+ "secuestros extorsivos": [],
+ "templo filadelfia": [],
+ "bariloche": [],
+ "san martin": [
+  {
+   "localidad": "San Martín",
+   "provincia": "Mendoza",
+   "lat": -33.080687120099,
+   "lon": -68.470450704339
+  },
+  {
+   "localidad": "San Martín",
+   "provincia": "Catamarca",
+   "lat": -29.2206231988199,
+   "lon": -65.774504452477
+  },
+  {
+   "localidad": "San Martín",
+   "provincia": "Córdoba",
+   "lat": -31.8855360346355,
+   "lon": -65.4774666180145
+  },
+  {
+   "localidad": "San Martín",
+   "provincia": "Mendoza",
+   "lat": -33.0877142385908,
+   "lon": -68.475807203147
+  },
+  {
+   "localidad": "San Martín",
+   "provincia": "Misiones",
+   "lat": -27.4660441598294,
+   "lon": -55.275544957396
+  },
+  {
+   "localidad": "San Martín",
+   "provincia": "San Luis",
+   "lat": -32.410603795414,
+   "lon": -65.6757116418494
+  }
+ ],
+ "caso loan": [],
+ "caso yamila cuello": [],
+ "santiago del estero": [
+  {
+   "localidad": "Santiago del Estero",
+   "provincia": "Santiago del Estero",
+   "lat": -27.787684474002,
+   "lon": -64.259668066644
+  }
+ ],
+ "chubut": [],
+ "secta de villa crespo": [],
+ "linea 145": [],
+ "trata de personas": [],
+ "corrupcion y trata": [],
+ "entre rios": [],
+ "trata y corrupcion": []
+}
