@@ -1,0 +1,51 @@
+name: Recolectar datos oficiales
+
+on:
+  # Todos los lunes a las 9:17 hora argentina (12:17 UTC)
+  schedule:
+    - cron: "17 12 * * 1"
+  # Permite ejecutarlo a mano desde la pestaña "Actions"
+  workflow_dispatch:
+    inputs:
+      aceptar_cambios:
+        description: "Aceptar los cambios de estructura ya revisados"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  recolectar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Recolectar datos
+        id: recolectar
+        env:
+          ACEPTAR_CAMBIOS: ${{ inputs.aceptar_cambios }}
+        run: python scripts/recolectar.py
+
+      - name: Guardar los cambios en el repositorio
+        if: always()
+        run: |
+          git config user.name "agente-recolector"
+          git config user.email "agente-recolector@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No hay cambios para guardar."
+          else
+            git commit -m "Datos actualizados $(date -u +%Y-%m-%d)"
+            git push
+          fi
