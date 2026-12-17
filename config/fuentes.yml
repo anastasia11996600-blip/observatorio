@@ -1,0 +1,46 @@
+# Fuentes oficiales que el agente consulta en cada ejecución.
+# Los portales datos.gob.ar y data.buenosaires.gob.ar usan CKAN:
+# el agente pide al portal la lista actualizada de archivos de cada
+# dataset, así no depende de enlaces fijos que pueden cambiar.
+
+datasets:
+  - id: snic_provincias_departamentos
+    nombre: "SNIC - Estadísticas criminales por provincias y departamentos"
+    organismo: "Ministerio de Seguridad Nacional - Dirección Nacional de Estadística Criminal"
+    portal: https://datos.gob.ar
+    dataset: seguridad-estadisticas-criminales-republica-argentina-por-provincias-departamentos
+    formatos: [csv]
+
+  - id: snic_homicidios_sat
+    nombre: "SNIC - Homicidios dolosos (Sistema de Alerta Temprana)"
+    organismo: "Ministerio de Seguridad Nacional - Dirección Nacional de Estadística Criminal"
+    portal: https://datos.gob.ar
+    dataset: seguridad-homicidios-dolosos-sistema-alerta-temprana-estadisticas-criminales-republica-argentina
+    formatos: [csv]
+
+  - id: snic_propiedad_sat
+    nombre: "SNIC - Delitos contra la propiedad (Sistema de Alerta Temprana)"
+    organismo: "Ministerio de Seguridad Nacional - Dirección Nacional de Estadística Criminal"
+    portal: https://datos.gob.ar
+    dataset: seguridad-delitos-contra-propiedad-sistema-alerta-temprana-estadisticas-criminales
+    formatos: [csv]
+
+  - id: caba_delitos
+    nombre: "CABA - Delitos (Mapa del Delito)"
+    organismo: "GCBA - Ministerio de Seguridad - Dirección General de Estadística Criminal y Mapa del Delito"
+    portal: https://data.buenosaires.gob.ar
+    dataset: delitos
+    formatos: [csv]
+    # Solo los años indicados (se buscan en el nombre o la URL del archivo).
+    # Borrá esta línea para bajar todos los años.
+    filtro_nombre: "2023|2024|2025|2026"
+
+documentos:
+  - id: procunar
+    nombre: "PROCUNAR - Informes (Ministerio Público Fiscal)"
+    organismo: "Ministerio Público Fiscal de la Nación - Procuraduría de Narcocriminalidad"
+    paginas:
+      - https://www.mpf.gob.ar/procunar/
+      - https://www.mpf.gob.ar/procunar/informes/
+    # Solo se guardan PDF cuyo enlace contenga alguna de estas palabras
+    patron_pdf: "(?i)procunar|narcocriminalidad|informe-de-gesti"
