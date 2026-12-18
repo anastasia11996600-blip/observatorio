@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Observatorio del delito · Argentina</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<style>
+:root{--bg:#0b0b0b;--panel:#161616;--panel2:#1f1f1f;--line:#303030;--ink:#efefef;--ink2:#9c9c9c;--accent:#ff8a3d;--crit:#dc3c3d;--good:#53c556}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:#84b9f3}
+#app{display:grid;grid-template-rows:auto 1fr;height:100vh}
+header{display:flex;align-items:center;gap:16px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+header h1{font-size:15px;margin:0;font-weight:600}
+header .sub{color:var(--ink2);font-size:12px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:transparent;color:var(--ink2);border:1px solid transparent;border-radius:8px;padding:6px 9px;cursor:pointer;font:inherit}
+nav button.on{color:var(--ink);background:var(--panel2);border-color:var(--line)}
+nav button:hover{color:var(--ink)}
+.spacer{flex:1}
+#buscar{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 10px;font:inherit;width:190px}
+#btnFuentes{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit}
+main{display:grid;grid-template-columns:380px 1fr;min-height:0}
+#lado{overflow:auto;border-right:1px solid var(--line);background:var(--panel);padding:16px}
+#mapa{min-height:0}
+#ficha{position:absolute;top:70px;right:12px;width:380px;max-height:calc(100vh - 90px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;z-index:1000;display:none;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#ficha .cerrar{float:right;background:none;border:none;color:var(--ink2);font-size:20px;cursor:pointer}
+h2{font-size:15px;margin:0 0 4px}h3{font-size:13px;margin:18px 0 8px;color:var(--ink2);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.nota{color:var(--ink2);font-size:12px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px}
+.kpi .v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--ink2);font-size:12px}
+.up{color:#f18a59}.down{color:var(--good)}
+.fila{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;cursor:pointer}
+.fila:hover{background:var(--panel2)}
+.barra{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;margin-top:3px}
+.barra i{display:block;height:100%;background:var(--accent);border-radius:3px}
+select{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px;font:inherit;width:100%}
+.leyenda{display:flex;gap:2px;margin:6px 0}.leyenda span{flex:1;height:10px;border-radius:2px}
+.leyenda-t{display:flex;justify-content:space-between;color:var(--ink2);font-size:11px}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 8px;font-size:11px;margin:2px 4px 2px 0;color:var(--ink2)}
+.chip.alerta{border-color:var(--crit);color:#ff8f8f}
+.chip.conf{border-color:#d28e05;color:#f2c55c}
+.aviso{border:1px solid #6b5313;background:#231c08;color:#f2d28a;border-radius:8px;padding:8px 10px;font-size:12px;margin:8px 0}
+.caso{padding:6px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.caso .f{color:var(--ink2);font-size:11px}
+svg text{fill:var(--ink2);font-size:10px}
+.tip{position:absolute;pointer-events:none;background:#000;border:1px solid var(--line);border-radius:6px;padding:4px 6px;font-size:11px;color:var(--ink);display:none;z-index:2000}
+.leaflet-container{background:#0e0e0e;font:inherit}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel);color:var(--ink)}
+.leaflet-tooltip{background:#000;color:var(--ink);border:1px solid var(--line)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;z-index:3000;align-items:center;justify-content:center}
+#modal .caja{background:var(--panel);border:1px solid var(--line);border-radius:12px;max-width:760px;max-height:85vh;overflow:auto;padding:20px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}td,th{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left;vertical-align:top}
+.toggle label{display:block;padding:4px 0;cursor:pointer}
+@media(max-width:900px){main{grid-template-columns:1fr;grid-template-rows:45vh 1fr}#lado{order:2}#ficha{width:auto;left:12px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div><h1>Observatorio del delito · Argentina y frontera</h1><div class="sub" id="subtitulo">Cargando datos oficiales…</div></div>
+  <nav id="tabs">
+    <button data-t="panorama" class="on">Panorama</button>
+    <button data-t="riesgo">Mapa de riesgo</button>
+    <button data-t="frontera">Frontera</button>
+    <button data-t="calor">Mapas de calor</button>
+    <button data-t="alertas">Alerta temprana</button>
+    <button data-t="corredores">Corredores</button>
+  </nav>
+  <div class="spacer"></div>
+  <input id="buscar" list="lista-deptos" placeholder="Buscar departamento…">
+  <datalist id="lista-deptos"></datalist>
+  <button id="btnFuentes">Fuentes y método</button>
+</header>
+<main>
+  <aside id="lado"></aside>
+  <div id="mapa"></div>
+</main>
+</div>
+<div id="ficha"></div>
+<div id="modal"><div class="caja" id="modalCaja"></div></div>
+<div class="tip" id="tip"></div>
+
+<script>
+const RAMPA=['#3a2a1f','#6b3a17','#a34a12','#d9601a','#ff9a52'];
+const PAIS_COLOR={Bolivia:'#338ced',Paraguay:'#00a888',Brasil:'#d28e05',Chile:'#e24d8b',Uruguay:'#9887ef'};
+const NOM_CORTO={homicidios:'Homicidios',robos:'Robos',narco:'Narcotráfico',armas:'Armas',trata:'Trata',contrabando:'Contrabando'};
+const fmt=new Intl.NumberFormat('es-AR');const fmt1=new Intl.NumberFormat('es-AR',{maximumFractionDigits:1});const fmt2=new Intl.NumberFormat('es-AR',{maximumFractionDigits:2});
+let M,D,S,P,F,casos=null,corr=null,calorH=null,calorC=null;
+const capas={};let tab='panorama';
+const mapa=L.map('mapa',{zoomControl:true,preferCanvas:true}).setView([-38,-63],4);
+L.tileLayer('https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/argenmap_oscuro@EPSG%3A3857@png/{z}/{x}/{y}.png',{tms:true,attribution:'Mapa base y límites: <a href="https://www.ign.gob.ar" target="_blank" rel="noopener">Instituto Geográfico Nacional</a>',maxZoom:18}).addTo(mapa);
+mapa.createPane('provPane');mapa.getPane('provPane').style.zIndex=450;mapa.getPane('provPane').style.pointerEvents='none';
+const $=s=>document.querySelector(s);
+const j=u=>fetch('datos/'+u).then(r=>r.json());
+function clase(v){if(v==null)return null;return Math.min(4,Math.floor(v/20))}
+function color(v){const c=clase(v);return c==null?'#2a2a2a':RAMPA[c]}
+function leyenda(t1,t2){return `<div class="leyenda">${RAMPA.map(c=>`<span style="background:${c}"></span>`).join('')}</div><div class="leyenda-t"><span>${t1}</span><span>${t2}</span></div>`}
+function limpiar(){Object.values(capas).forEach(l=>mapa.removeLayer(l));for(const k in capas)delete capas[k]}
+function linea(vals,anios,noComp){ // mini serie SVG con años no comparables en gris
+  const w=320,h=70,pad=18,max=Math.max(1,...vals);const x=i=>pad+i*(w-2*pad)/(vals.length-1||1),y=v=>h-14-(v/max)*(h-26);
+  let d='';vals.forEach((v,i)=>{d+=(i?'L':'M')+x(i)+','+y(v)});
+  const pts=vals.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="${noComp&&noComp[i]?2.5:3}" fill="${noComp&&noComp[i]?'#555':'#ff9a52'}"><title>${anios[i]}: ${fmt.format(v)}${noComp&&noComp[i]?' (año no comparable)':''}</title></circle>`).join('');
+  return `<svg width="100%" viewBox="0 0 ${w} ${h}"><line x1="${pad}" x2="${w-pad}" y1="${h-14}" y2="${h-14}" stroke="#474747"/><path d="${d}" fill="none" stroke="#ff9a52" stroke-width="2"/>${pts}<text x="${pad}" y="${h-2}">${anios[0]}</text><text x="${w-pad}" y="${h-2}" text-anchor="end">${anios[anios.length-1]}</text><text x="${pad}" y="9">máx ${fmt.format(max)}</text></svg>`}
+
+async function init(){
+  let PR;[M,D,S,P,F,PR]=await Promise.all([j('meta.json'),j('departamentos.geojson'),j('series.json'),j('panorama.json'),j('frontera.json'),j('provincias.geojson')]);
+  L.geoJSON(PR,{pane:'provPane',style:{color:'#cfcfcf',weight:1,opacity:.55,fill:false},interactive:false}).addTo(mapa);
+  $('#subtitulo').textContent=`Datos oficiales · SNIC ${M.anio} · actualizado ${M.generado_utc} UTC`;
+  $('#lista-deptos').innerHTML=D.features.map(f=>`<option value="${f.properties.nombre} — ${f.properties.provincia}">`).join('');
+  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>irA(b.dataset.t));
+  $('#btnFuentes').onclick=fuentes;$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').style.display='none'};
+  $('#buscar').onchange=e=>{const f=D.features.find(f=>`${f.properties.nombre} — ${f.properties.provincia}`===e.target.value);if(f){ficha(f.properties.id);mapa.fitBounds(L.geoJSON(f).getBounds(),{maxZoom:9})}};
+  irA('panorama');
+}
+function irA(t){tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));limpiar();({panorama,riesgo,frontera,calor,alertas,corredores})[t]()}
+
+function capaDeptos(valor,opts={}){
+  const l=L.geoJSON(D,{style:f=>{const v=valor(f.properties);const p=f.properties;return{fillColor:color(v),fillOpacity:v==null?(opts.tenue?0.05:0.35):0.82,color:p.volatil?'#9c9c9c':'#111',weight:p.volatil?0.8:0.4,dashArray:p.volatil?'2 2':null}},
+    onEachFeature:(f,ly)=>{ly.on('click',()=>ficha(f.properties.id));ly.bindTooltip(()=>{const p=f.properties,v=valor(p);return `<b>${p.nombre}</b> · ${p.provincia}<br>${opts.etiqueta||'Índice'}: ${v==null?'sin dato':fmt1.format(v)}${p.volatil?'<br><i>Baja población: tasas volátiles</i>':''}`},{sticky:true})}});
+  capas.deptos=l.addTo(mapa);return l}
+
+// ------------------------------------------------ PANORAMA
+function panorama(){
+  capaDeptos(p=>p.indice);
+  const k=c=>{const s=P.series[c];const y=String(M.anio),y1=String(M.anio-1);if(!s||!s[y])return'';const v=s[y].tasa,v1=s[y1]?s[y1].tasa:null;const d=v1?((v-v1)/v1*100):null;
+    return `<div class="kpi"><div class="l">${NOM_CORTO[c]} · tasa ${M.anio}</div><div class="v">${fmt2.format(v)}</div><div class="l">${fmt.format(s[y].hechos)} hechos${d!=null?` · <span class="${d>0?'up':'down'}">${d>0?'▲':'▼'} ${fmt1.format(Math.abs(d))}%</span> vs ${M.anio-1}`:''}</div></div>`};
+  const serie=c=>{const s=P.series[c];const a=Object.keys(s);return `<div class="nota">${NOM_CORTO[c]} · tasa cada 100.000 hab.</div>`+linea(a.map(x=>s[x].tasa),a)};
+  const rk=P.provincias.homicidios.slice(0,24);const mx=Math.max(...rk.map(r=>r.tasa));
+  $('#lado').innerHTML=`<h2>Panorama nacional ${M.anio}</h2><div class="nota">Tasas cada 100.000 habitantes. Fuente: SNIC, Ministerio de Seguridad Nacional.</div>
+  <h3>Indicadores del país</h3><div class="kpis">${['homicidios','robos','narco','armas'].map(k).join('')}</div>
+  <h3>Evolución</h3>${serie('homicidios')}${serie('robos')}${serie('narco')}
+  <div class="nota">Narcotráfico se desagrega en el SNIC desde 2017.</div>
+  <h3>Homicidios dolosos por provincia · ${M.anio}</h3>
+  ${rk.map(r=>`<div class="fila" style="display:block"><div style="display:flex;justify-content:space-between"><span>${r.provincia}</span><span>${fmt2.format(r.tasa)}</span></div><div class="barra"><i style="width:${r.tasa/mx*100}%"></i></div></div>`).join('')}
+  <h3>Mapa</h3><div class="nota">El mapa muestra el índice de riesgo relativo por departamento. Tocá cualquier departamento para ver su ficha.</div>${leyenda('menor riesgo relativo','mayor')}`;
+}
+
+// ------------------------------------------------ RIESGO
+function riesgo(){
+  const opciones=[['indice','Índice de riesgo (6 delitos)']].concat(Object.keys(M.componentes).map(c=>[c,NOM_CORTO[c]+' (percentil)']));
+  $('#lado').innerHTML=`<h2>Mapa de riesgo por departamento</h2><div class="nota">${M.deptos_con_datos} departamentos. El índice va de 0 a 100: es el promedio de la posición (percentil) de cada departamento en 6 tasas de delito del SNIC. Un 90 significa que está más alto que el 90 % de los departamentos.</div>
+  <h3>Qué mostrar</h3><select id="selComp">${opciones.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>
+  ${leyenda('0','100')}<div class="nota" style="margin-top:6px">Borde punteado = población menor a 10.000: tasas volátiles.</div>
+  <h3>Departamentos con índice más alto</h3><div id="ranking"></div>`;
+  const dibujar=()=>{const c=$('#selComp').value;limpiar();const val=c==='indice'?p=>p.indice:p=>p.pct?p.pct[c]:null;capaDeptos(val,{etiqueta:c==='indice'?'Índice':NOM_CORTO[c]+' (percentil)'});
+    const top=D.features.map(f=>f.properties).filter(p=>val(p)!=null).sort((a,b)=>val(b)-val(a)).slice(0,25);
+    $('#ranking').innerHTML=top.map((p,i)=>`<div class="fila" data-id="${p.id}"><span>${i+1}. ${p.nombre} <span class="nota">· ${p.provincia}</span>${p.volatil?' <span class="chip conf">volátil</span>':''}</span><span>${fmt1.format(val(p))}</span></div>`).join('');
+    document.querySelectorAll('#ranking .fila').forEach(e=>e.onclick=()=>ficha(e.dataset.id))};
+  $('#selComp').onchange=dibujar;dibujar();
+}
+
+// ------------------------------------------------ FRONTERA
+function frontera(){
+  capaDeptos(p=>p.indice_frontera??null,{tenue:true,etiqueta:'Índice de frontera'});
+  capas.lim=L.layerGroup(F.limite.map(l=>L.geoJSON(l.geom,{style:{color:PAIS_COLOR[l.pais],weight:3,opacity:.9}}).bindTooltip('Límite con '+l.pais))).addTo(mapa);
+  const idx={};D.features.forEach(f=>idx[f.properties.id]=f.properties);
+  const pasos=F.pasos.map(p=>({...p,score:(idx[p.depto]||{}).indice_frontera??null}));
+  capas.pasos=L.layerGroup(pasos.map(p=>L.circleMarker([p.lat,p.lon],{radius:p.score==null?3:4+p.score/14,color:'#0b0b0b',weight:1.5,fillColor:color(p.score),fillOpacity:.95})
+    .bindTooltip(`<b>${p.nombre}</b><br>Paso con ${p.pais} · ${p.tipo||''}<br>Control: ${p.fuerza||'s/d'}<br>Índice del departamento: ${p.score==null?'s/d':fmt1.format(p.score)}`).on('click',()=>p.depto&&ficha(p.depto)))).addTo(mapa);
+  const fr=D.features.map(f=>f.properties).filter(p=>p.indice_frontera!=null).sort((a,b)=>b.indice_frontera-a.indice_frontera);
+  const calientes=pasos.filter(p=>p.score!=null).sort((a,b)=>b.score-a.score).slice(0,15);
+  const porPais={};fr.forEach(p=>p.frontera.forEach(c=>{(porPais[c]=porPais[c]||[]).push(p)}));
+  $('#lado').innerHTML=`<h2>Frontera</h2><div class="nota">${M.deptos_frontera} departamentos limítrofes (según el límite internacional del IGN) y ${F.pasos.length} pasos de frontera oficiales. El <b>índice de frontera</b> compara solo departamentos limítrofes entre sí, en: narcotráfico, contrabando, trata, armas y homicidios (SNIC).</div>
+  ${leyenda('menor','mayor')}
+  <div class="nota">${Object.entries(PAIS_COLOR).map(([p,c])=>`<span class="chip" style="border-color:${c};color:${c}">${p}</span>`).join('')}</div>
+  <h3>Pasos de frontera más calientes</h3><div class="nota">Cada paso toma el índice del departamento donde está.</div>
+  ${calientes.map((p,i)=>`<div class="fila" data-id="${p.depto}"><span>${i+1}. ${p.nombre} <span class="nota">· ${p.pais}</span></span><span>${fmt1.format(p.score)}</span></div>`).join('')}
+  <h3>Departamentos limítrofes por índice</h3>
+  ${fr.slice(0,20).map((p,i)=>`<div class="fila" data-id="${p.id}"><span>${i+1}. ${p.nombre} <span class="nota">· ${p.provincia} · ${p.frontera.join(', ')}</span></span><span>${fmt1.format(p.indice_frontera)}</span></div>`).join('')}
+  <h3>Por país vecino (promedio del índice)</h3>
+  ${Object.entries(porPais).map(([c,l])=>[c,l.reduce((s,p)=>s+p.indice_frontera,0)/l.length,l.length]).sort((a,b)=>b[1]-a[1]).map(([c,v,n])=>`<div class="fila"><span style="color:${PAIS_COLOR[c]}">${c} <span class="nota">· ${n} deptos.</span></span><span>${fmt1.format(v)}</span></div>`).join('')}
+  <div class="aviso">El contrabando y buena parte del narcotráfico recién se asignan a departamentos en el SNIC ${M.anio}. Por eso en esos delitos el índice usa solo ${M.ventana_componente.contrabando.join('–')} (ver "Fuentes y método").</div>`;
+  document.querySelectorAll('#lado .fila[data-id]').forEach(e=>e.onclick=()=>ficha(e.dataset.id));
+  mapa.setView([-30,-62],5);
+}
+
+// ------------------------------------------------ CALOR
+async function calor(){
+  $('#lado').innerHTML=`<h2>Mapas de calor</h2><div class="nota">Concentración de hechos en el territorio. Elegí una capa.</div>
+  <div class="toggle"><h3>Capas</h3>
+  <label><input type="radio" name="cal" value="hom" checked> Víctimas de homicidio doloso ${M.anios_sat?M.anios_sat.join('–'):''} (SNIC-SAT, todo el país)</label>
+  <label><input type="radio" name="cal" value="mpf"> Casos comunicados por el MPF (narcotráfico, trata, crimen organizado)</label>
+  <label><input type="radio" name="cal" value="mpfp"> Casos del MPF con mención de un país limítrofe</label>
+  <label><input type="radio" name="cal" value="caba"> CABA ${M.anio_caba} · Mapa del Delito</label>
+  <select id="selCaba" style="margin-top:6px;display:none"></select></div>
+  <div id="calNota" class="nota" style="margin-top:10px"></div>`;
+  if(!calorH)calorH=await j('calor_homicidios.json');
+  const dib=async()=>{const v=document.querySelector('input[name=cal]:checked').value;limpiar();$('#selCaba').style.display=v==='caba'?'block':'none';
+    let pts=[],nota='';
+    if(v==='hom'){pts=calorH.map(p=>[p[0],p[1],p[2]]);nota=`${fmt.format(calorH.reduce((s,p)=>s+p[2],0))} víctimas con ubicación (centro del radio censal). Fuente: SNIC – Sistema de Alerta Temprana.`;mapa.setView([-34,-62],5)}
+    if(v==='mpf'||v==='mpfp'){if(!casos)casos=await j('casos_mpf.json');const cs=casos.filter(c=>c.lat&&(v==='mpf'||c.pais));pts=cs.map(c=>[c.lat,c.lon,1]);
+      capas.pts=L.layerGroup(cs.map(c=>L.circleMarker([c.lat,c.lon],{radius:3,color:'#fff',weight:.5,fillColor:'#84b9f3',fillOpacity:.8}).bindPopup(`<div class="nota">${c.fecha} · ${c.seccion}</div><b>${c.titulo}</b><br><a href="${c.url}" target="_blank" rel="noopener">Ver nota oficial</a>`))).addTo(mapa);
+      nota=`${cs.length} casos ubicados en el mapa (de ${casos.length} recolectados). Son casos que el MPF comunicó, no el total de delitos. Fuente: fiscales.gob.ar.`;mapa.setView([-30,-62],5)}
+    if(v==='caba'){if(!calorC)calorC=await j('calor_caba.json');const sel=$('#selCaba');if(!sel.options.length){sel.innerHTML=Object.keys(calorC).sort().map(t=>`<option>${t}</option>`).join('');sel.value=calorC.Robo?'Robo':sel.options[0].value;sel.onchange=dib}
+      pts=calorC[sel.value];nota=`${fmt.format(pts.reduce((s,p)=>s+p[2],0))} hechos de "${sel.value}" en ${M.anio_caba}, agrupados cada ~100 m. Fuente: GCBA – Mapa del Delito.`;mapa.setView([-34.615,-58.44],12)}
+    const mx=Math.max(...pts.map(p=>p[2]));
+    capas.heat=L.heatLayer(pts.map(p=>[p[0],p[1],Math.min(1,p[2]/Math.max(1,mx*0.25))]),{radius:v==='caba'?12:16,blur:v==='caba'?14:20,maxZoom:v==='caba'?15:9,gradient:{.2:'#6b3a17',.45:'#d9601a',.7:'#ff9a52',1:'#ffe3c2'}}).addTo(mapa);
+    if(capas.pts)capas.pts.bringToFront&&0;$('#calNota').textContent=nota};
+  document.querySelectorAll('input[name=cal]').forEach(r=>r.onchange=dib);dib();
+}
+
+// ------------------------------------------------ ALERTAS
+function alertas(){
+  const al=D.features.map(f=>f.properties).filter(p=>p.alertas).sort((a,b)=>Math.max(...b.alertas.map(x=>x.z))-Math.max(...a.alertas.map(x=>x.z)));
+  const ids=new Set(al.map(p=>p.id));
+  capas.deptos=L.geoJSON(D,{style:f=>ids.has(f.properties.id)?{fillColor:'#dc3c3d',fillOpacity:.75,color:'#ff8f8f',weight:1.2}:{fillColor:'#2a2a2a',fillOpacity:.15,color:'#222',weight:.3},
+    onEachFeature:(f,ly)=>{ly.on('click',()=>ficha(f.properties.id));if(ids.has(f.properties.id))ly.bindTooltip(`<b>${f.properties.nombre}</b> · ${f.properties.provincia}`,{sticky:true})}}).addTo(mapa);
+  $('#lado').innerHTML=`<h2>Alerta temprana · ${M.anio}</h2><div class="nota">Departamentos donde un delito creció mucho más de lo esperado. Para que haya alerta deben cumplirse todas estas condiciones:
+  <ul><li>al menos 10 hechos en ${M.anio};</li><li>como mínimo el doble de su promedio ${M.base_alerta[0]}–${M.base_alerta[2]} (ajustado por población);</li><li>un aumento mayor al de su provincia y al del país;</li><li>una diferencia estadísticamente clara (z ≥ 4).</li></ul>
+  Solo se evalúan los delitos con registro comparable entre años: ${M.componentes_alerta.map(c=>NOM_CORTO[c]).join(', ')}.</div>
+  <h3>${al.length} departamentos en alerta</h3>
+  ${al.map(p=>`<div class="fila" data-id="${p.id}" style="display:block"><b>${p.nombre}</b> <span class="nota">· ${p.provincia}</span><br>${p.alertas.map(a=>`<span class="chip alerta">${NOM_CORTO[a.comp]}: ${a.obs} hechos (esperado ≈ ${fmt1.format(a.esperado)})</span>`).join('')}</div>`).join('')||'<div class="nota">No hay alertas con los criterios actuales.</div>'}
+  <div class="aviso">Una alerta es una señal para mirar con atención, no una conclusión. También puede deberse a cambios locales en cómo se registra o a operativos puntuales.</div>`;
+  document.querySelectorAll('#lado .fila[data-id]').forEach(e=>e.onclick=()=>ficha(e.dataset.id));
+}
+
+// ------------------------------------------------ CORREDORES
+async function corredores(){
+  if(!corr)corr=await j('corredores.json');if(!casos)casos=await j('casos_mpf.json');
+  const mx=Math.max(1,...corr.map(c=>c.casos.length));
+  capas.corr=L.layerGroup(corr.map(c=>{const lat1=c.o[0],lon1=c.o[1],lat2=c.d[0],lon2=c.d[1];
+    const mid=[(lat1+lat2)/2+(lon2-lon1)*0.12,(lon1+lon2)/2-(lat2-lat1)*0.12];const pts=[];for(let t=0;t<=1;t+=0.05){pts.push([(1-t)**2*lat1+2*(1-t)*t*mid[0]+t*t*lat2,(1-t)**2*lon1+2*(1-t)*t*mid[1]+t*t*lon2])}
+    return L.polyline(pts,{color:PAIS_COLOR[c.origen]||'#ff9a52',weight:2+6*c.casos.length/mx,opacity:.85}).bindPopup(`<b>${c.origen} → ${c.destino}</b><br>${c.casos.length} caso(s)${c.coca?` · ${fmt1.format(c.coca)} kg cocaína`:''}${c.mari?` · ${fmt1.format(c.mari)} kg marihuana`:''}<br>${c.casos.map(i=>`<div class="caso"><span class="f">${casos[i].fecha}</span> <a href="${casos[i].url}" target="_blank" rel="noopener">${casos[i].titulo}</a></div>`).join('')}`)})).addTo(mapa);
+  $('#lado').innerHTML=`<h2>Corredores detectados</h2>
+  <div class="aviso">Los corredores se detectan automáticamente en el texto de las notas oficiales del MPF (expresiones como "desde Bolivia" o "entre Misiones y Santa Fe"). Verificá cada uno en la nota enlazada. Los países se ubican en el promedio de sus pasos de frontera oficiales (referencia aproximada).</div>
+  <h3>${corr.length} corredores</h3>
+  ${corr.map((c,i)=>`<div class="fila" data-i="${i}"><span style="color:${PAIS_COLOR[c.origen]||'inherit'}">${c.origen} → ${c.destino}</span><span>${c.casos.length} caso(s)${c.coca?` · ${fmt1.format(c.coca)} kg coca`:''}</span></div>`).join('')}`;
+  document.querySelectorAll('#lado .fila[data-i]').forEach(e=>e.onclick=()=>{const c=corr[+e.dataset.i];mapa.fitBounds([c.o,c.d],{padding:[40,40]})});
+  mapa.setView([-30,-62],5);
+}
+
+// ------------------------------------------------ FICHA
+async function ficha(id){
+  const f=D.features.find(f=>f.properties.id===id);if(!f)return;const p=f.properties;
+  if(!casos)casos=await j('casos_mpf.json');
+  const anios=M.serie_anios;const s=S[id];
+  const noComp=c=>anios.map(a=>{const v=M.pct_sin_departamento[c][String(a)];return v==null||v>20});
+  const misCasos=casos.filter(c=>c.depto===id).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  const misPasos=F.pasos.filter(x=>x.depto===id);
+  let h=`<button class="cerrar" onclick="this.parentNode.style.display='none'">×</button><h2>${p.nombre}</h2><div class="nota">${p.provincia}${p.pob?` · ${fmt.format(p.pob)} hab. (estimado del SNIC)`:''}</div>`;
+  if(p.sin_dato)h+=`<div class="aviso">Sin datos del SNIC para este departamento.</div>`;
+  h+=`<div>${p.volatil?'<span class="chip conf">Población baja: tasas volátiles</span>':''}${(p.frontera||[]).map(c=>`<span class="chip" style="border-color:${PAIS_COLOR[c]};color:${PAIS_COLOR[c]}">Frontera con ${c}</span>`).join('')}${(p.alertas||[]).map(a=>`<span class="chip alerta">Alerta: ${NOM_CORTO[a.comp]}</span>`).join('')}</div>`;
+  if(p.indice!=null){
+    h+=`<div class="kpis" style="margin-top:10px"><div class="kpi"><div class="l">Índice de riesgo</div><div class="v">${fmt1.format(p.indice)}</div><div class="l">de 100</div></div>${p.indice_frontera!=null?`<div class="kpi"><div class="l">Índice de frontera</div><div class="v">${fmt1.format(p.indice_frontera)}</div><div class="l">entre limítrofes</div></div>`:''}</div>`;
+    h+=`<h3>Componentes (tasa cada 100.000 hab.)</h3>`+Object.keys(M.componentes).map(c=>`<div style="padding:4px 0"><div style="display:flex;justify-content:space-between"><span>${NOM_CORTO[c]}</span><span>${fmt2.format(p.tasas[c])} <span class="nota">· p${p.pct[c]} · ${p.hechos[c]} hechos ${M.anio}</span></span></div><div class="barra"><i style="width:${p.pct[c]}%"></i></div></div>`).join('');
+    h+=`<div class="nota">"p90" = más alto que el 90 % de los departamentos. Años usados: ${Object.entries(M.ventana_componente).map(([c,a])=>NOM_CORTO[c]+' '+(a.length>1?a[0]+'–'+a[a.length-1]:a[0])).join(' · ')}.</div>`;
+  }
+  if(p.alertas){h+=`<h3>Alerta temprana</h3>`+p.alertas.map(a=>`<div class="nota">${NOM_CORTO[a.comp]}: ${a.obs} hechos en ${M.anio}; su nivel habitual (${M.base_alerta[0]}–${M.base_alerta[2]}) daba ≈ ${fmt1.format(a.esperado)}.</div>`).join('')}
+  if(s){h+=`<h3>Evolución ${anios[0]}–${anios[anios.length-1]} (hechos)</h3><div class="nota">Puntos grises: años en que más del 20 % de ese delito no se asignó a ningún departamento (no comparable).</div>`+['homicidios','robos','narco','armas','contrabando','trata'].map(c=>`<div class="nota" style="margin-top:6px">${NOM_CORTO[c]}</div>`+linea(s[c],anios,noComp(c))).join('')}
+  if(misPasos.length)h+=`<h3>Pasos de frontera (${misPasos.length})</h3>`+misPasos.map(x=>`<div class="caso">${x.nombre}<div class="f">${x.pais} · ${x.tipo||''} · ${x.fuerza||''} · ${x.habilitacion||''}</div></div>`).join('');
+  if(p.victimas_sat)h+=`<h3>Homicidios dolosos geolocalizados</h3><div class="nota">${p.victimas_sat} víctimas en ${M.anios_sat.join('–')} (SNIC-SAT).</div>`;
+  h+=`<h3>Casos comunicados por el MPF (${misCasos.length})</h3>`+(misCasos.slice(0,30).map(c=>`<div class="caso"><div class="f">${c.fecha} · ${c.seccion}${c.coca?` · ${fmt1.format(c.coca)} kg cocaína`:''}${c.mari?` · ${fmt1.format(c.mari)} kg marihuana`:''}</div><a href="${c.url}" target="_blank" rel="noopener">${c.titulo}</a></div>`).join('')||'<div class="nota">No hay casos ubicados en este departamento.</div>');
+  h+=`<h3>Confianza</h3><div class="nota">SNIC = hechos denunciados y registrados por las fuerzas. MPF = casos que el MPF eligió comunicar. Los límites son los del IGN.</div>`;
+  $('#ficha').innerHTML=h;$('#ficha').style.display='block';
+}
+
+// ------------------------------------------------ FUENTES Y MÉTODO
+function fuentes(){
+  const fs=M.fuentes;const fila=(k,qu)=>{const f=fs[k]||{};return `<tr><td><b>${f.fuente||k}</b><br><span class="nota">${f.organismo||''}</span></td><td>${qu}</td><td>${f.descargado||f.rango?.join(' a ')||''}</td><td>${f.url?`<a href="${f.url}" target="_blank" rel="noopener">enlace</a>`:''}</td></tr>`};
+  $('#modalCaja').innerHTML=`<button class="cerrar" style="float:right;background:none;border:none;color:#9c9c9c;font-size:22px;cursor:pointer" onclick="document.getElementById('modal').style.display='none'">×</button>
+  <h2>Fuentes y método</h2><div class="nota">Todos los datos son de organismos oficiales. Se actualizan automáticamente cada lunes. Generado: ${M.generado_utc} UTC.</div>
+  <h3>Fuentes</h3><table><tr><th>Fuente</th><th>Qué mide</th><th>Descarga / período</th><th></th></tr>
+  ${fila('snic_departamental','Hechos denunciados y registrados por las fuerzas, por departamento y año')}
+  ${fila('snic_provincial','Ídem, por provincia')}${fila('snic_total_pais','Ídem, total país')}
+  ${fila('snic_homicidios_sat','Víctimas de homicidio doloso, caso por caso, con ubicación aproximada')}
+  ${fila('caba_delitos','Delitos registrados en CABA con coordenadas')}
+  ${fila('mpf_casos','Casos que el MPF comunicó en su portal (no es una estadística completa)')}
+  ${fila('ign','Límites de departamentos, límite internacional y pasos de frontera')}</table>
+  <h3>Índice de riesgo</h3><div class="nota">Para cada departamento se calcula la tasa cada 100.000 habitantes de 6 delitos: ${Object.values(M.componentes).join('; ')}. Cada tasa se convierte en percentil (0 a 100) respecto de los demás departamentos, y el índice es el promedio de los 6 percentiles, todos con el mismo peso. La población es la que usa el propio SNIC para sus tasas.</div>
+  <h3>Índice de frontera</h3><div class="nota">Se aplica a los departamentos a menos de ~2 km del límite internacional del IGN y los compara solo entre sí, en narcotráfico, contrabando, trata, armas y homicidios.</div>
+  <h3>Confianza: delitos sin departamento asignado</h3><div class="nota">Porcentaje de hechos que el SNIC registró sin departamento. Si supera el 20 %, ese año no se usa para comparar departamentos.</div>
+  <table><tr><th>Delito</th>${M.serie_anios.map(a=>`<th>${a}</th>`).join('')}</tr>${Object.keys(M.componentes).map(c=>`<tr><td>${NOM_CORTO[c]}</td>${M.serie_anios.map(a=>{const v=M.pct_sin_departamento[c][String(a)];return `<td style="color:${v>20?'#f2c55c':'inherit'}">${v==null?'–':fmt1.format(v)+'%'}</td>`}).join('')}</tr>`).join('')}</table>
+  <h3>Provincias con hechos sin departamento (${M.anio})</h3><div class="nota">${P.sin_departamento.filter(x=>x.porcentaje>=0.5).map(x=>`${x.provincia}: ${fmt1.format(x.porcentaje)}%`).join(' · ')||'Ninguna supera el 0,5 %.'}</div>
+  <h3>Alerta temprana</h3><div class="nota">Ver criterios en la pestaña "Alerta temprana". Tendencia nacional ${M.base_alerta[0]}–${M.base_alerta[2]} → ${M.anio}: ${Object.entries(M.tendencia_nacional).map(([c,v])=>NOM_CORTO[c]+' ×'+fmt2.format(v)).join(' · ')}.</div>
+  <h3>Limitaciones</h3><div class="nota"><ul><li>Los datos reflejan lo que se denuncia y registra, no todo el delito que ocurre.</li><li>Delitos como narcotráfico o contrabando dependen mucho de la actividad de las fuerzas: más hechos puede significar más control.</li><li>En departamentos chicos, pocos hechos cambian mucho la tasa.</li><li>Departamentos sin datos: ${M.deptos_sin_dato.join(', ')}.</li></ul></div>`;
+  $('#modal').style.display='flex';
+}
+init();
+</script>
+</body>
+</html>

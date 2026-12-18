@@ -35,3 +35,17 @@ Las fuentes se configuran en `config/fuentes.yml`.
 1. Entrá a **Actions**, abrí la ejecución en rojo y leé el resumen.
 2. Si es un `ERROR` de conexión, normalmente se resuelve solo la semana siguiente.
 3. Si es `REVISAR`: mirá el archivo en `data/_cuarentena/`. Si el cambio es legítimo (por ejemplo, el organismo agregó una columna), andá a **Actions → Recolectar datos oficiales → Run workflow**, marcá **"Aceptar los cambios de estructura ya revisados"** y ejecutá.
+
+## Mapa
+
+Después de recolectar, `scripts/construir_mapa.py` arma el mapa en `docs/` y GitHub Pages lo publica.
+
+- **Panorama**: indicadores y evolución nacional, ranking de provincias.
+- **Mapa de riesgo**: índice 0-100 por departamento (promedio de percentiles de 6 tasas del SNIC).
+- **Frontera**: departamentos limítrofes (límite internacional del IGN), 158 pasos de frontera oficiales y su índice.
+- **Mapas de calor**: homicidios del SAT, casos del MPF y CABA.
+- **Alerta temprana**: departamentos donde un delito creció mucho más que lo esperado, que su provincia y que el país.
+- **Corredores**: rutas detectadas en el texto de las notas oficiales del MPF (verificar en cada nota).
+- **Fuentes y método**: fuentes, fechas, metodología y la confianza de cada dato.
+
+Las geometrías oficiales (IGN / Georef) se guardan en `geo/`.
