@@ -155,6 +155,26 @@ def procesar_dataset(fuente, estado, resumen):
             break
         except Exception as e:
             error = e
+    if paquete is None and fuente.get("titulo_patron"):
+        # Busca en el portal un dataset cuyo TÍTULO coincida (por si cambió el nombre interno)
+        try:
+            url = f"{fuente['portal'].rstrip('/')}/api/3/action/package_search"
+            datos = pedir(url, intentos=2, params={"q": fuente.get("busqueda", "SNIC"), "rows": 100}).json()
+            patron_t = re.compile(fuente["titulo_patron"], re.I)
+            for p in datos["result"]["results"]:
+                if patron_t.search(p.get("title", "")):
+                    paquete, recursos = p, p.get("resources", [])
+                    fuente["dataset_usado"] = p["name"]
+                    resumen["avisos"].append(f"{fid}: dataset encontrado por título como '{p['name']}'")
+                    break
+        except Exception as e2:
+            error = e2
+    if paquete is None and fuente.get("urls_directas"):
+        # Último recurso: archivos publicados directamente en el servidor oficial del organismo
+        paquete = {}
+        recursos = [{"name": Path(u).name, "url": u, "format": "CSV"} for u in fuente["urls_directas"]]
+        fuente["dataset_usado"] = fuente["dataset"][0] if isinstance(fuente["dataset"], list) else fuente["dataset"]
+        resumen["avisos"].append(f"{fid}: el portal no lo encontró; se usaron los enlaces directos del servidor oficial")
     if paquete is None:
         e = error
         anotar_historial({"fecha_utc": AHORA, "fuente": fid, "estado": "ERROR_PORTAL",
