@@ -507,7 +507,9 @@ def main():
     }
 
     escribir("provincias.geojson", {"type": "FeatureCollection", "features": [
-        {"type": "Feature", "properties": {"nombre": f["properties"]["nombre"]},
+        {"type": "Feature", "properties": {"nombre": f["properties"]["nombre"],
+                                           "lat": f["properties"]["centroide"]["lat"],
+                                           "lon": f["properties"]["centroide"]["lon"]},
          "geometry": redondear(shape(f["geometry"]).simplify(0.01, preserve_topology=True), 3)}
         for f in provs_geo]})
     escribir("departamentos.geojson", {"type": "FeatureCollection", "features": features})
