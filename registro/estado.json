@@ -4207,7 +4207,7 @@
       "descargado_utc": "2026-12-17T18:33:44Z"
     }
   },
-  "ultima_ejecucion_utc": "2026-12-18T15:03:44Z",
+  "ultima_ejecucion_utc": "2026-12-18T17:20:40Z",
   "datasets_ok": {
     "snic_departamental": "seguridad-snic---departamental-estadisticas-criminales-republica-argentina-por-departamentos",
     "snic_provincial": "seguridad-snic---provincial-estadisticas-criminales-republica-argentina-por-provincias",
@@ -4216,5 +4216,7 @@
     "snic_propiedad_sat": "seguridad-delitos-contra-propiedad-sistema-alerta-temprana-estadisticas-criminales",
     "caba_delitos": "delitos"
   },
-  "fallas_portal": {}
+  "fallas_portal": {
+    "snic_provincial": 1
+  }
 }
