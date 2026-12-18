@@ -4205,9 +4205,15 @@
       "archivo": "documentos/procunar/informe-de-gestion-2025.pdf",
       "sha256": "630b2ae05b45006dc07afdc7abc75470c5137a4da1e1492075fc4718890c1d34",
       "descargado_utc": "2026-12-17T18:33:44Z"
+    },
+    "https://cloud-snic.minseg.gob.ar/Informes/SNIC/Informe_SNIC_Nacional_2025.pdf": {
+      "fuente": "Informe anual del Sistema Nacional de Información Criminal (SNIC)",
+      "archivo": "documentos/informe_snic/informe_snic_nacional_2025.pdf",
+      "sha256": "ee051000e5a0d8a6f562d28f73393fb98857e766327fa0b33403ed79af512264",
+      "descargado_utc": "2026-12-18T18:11:57Z"
     }
   },
-  "ultima_ejecucion_utc": "2026-12-18T17:20:40Z",
+  "ultima_ejecucion_utc": "2026-12-18T18:11:57Z",
   "datasets_ok": {
     "snic_departamental": "seguridad-snic---departamental-estadisticas-criminales-republica-argentina-por-departamentos",
     "snic_provincial": "seguridad-snic---provincial-estadisticas-criminales-republica-argentina-por-provincias",
@@ -4217,6 +4223,6 @@
     "caba_delitos": "delitos"
   },
   "fallas_portal": {
-    "snic_provincial": 1
+    "snic_provincial": 2
   }
 }
