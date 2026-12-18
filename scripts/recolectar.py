@@ -147,6 +147,10 @@ def procesar_dataset(fuente, estado, resumen):
 
     # "dataset" puede ser un nombre o una lista de nombres posibles: se prueba en orden
     nombres = fuente["dataset"] if isinstance(fuente["dataset"], list) else [fuente["dataset"]]
+    # Primero se prueba el último nombre que funcionó
+    conocido = estado.setdefault("datasets_ok", {}).get(fid)
+    if conocido:
+        nombres = [conocido] + [n for n in nombres if n != conocido]
     paquete = recursos = error = None
     for nombre in nombres:
         try:
@@ -159,7 +163,7 @@ def procesar_dataset(fuente, estado, resumen):
         # Busca en el portal un dataset cuyo TÍTULO coincida (por si cambió el nombre interno)
         try:
             url = f"{fuente['portal'].rstrip('/')}/api/3/action/package_search"
-            datos = pedir(url, intentos=2, params={"q": fuente.get("busqueda", "SNIC"), "rows": 100}).json()
+            datos = pedir(url, intentos=2, params={"q": fuente.get("busqueda", "SNIC"), "rows": 25}).json()
             patron_t = re.compile(fuente["titulo_patron"], re.I)
             for p in datos["result"]["results"]:
                 if patron_t.search(p.get("title", "")):
@@ -183,8 +187,22 @@ def procesar_dataset(fuente, estado, resumen):
         candidatos = buscar_candidatos(fuente)
         if candidatos:
             mensaje += " | Datasets parecidos en el portal: " + " ; ".join(candidatos)
-        registrar_problema(fuente, resumen, mensaje)
+        # Si ya hay datos validados de esta fuente, una falla pasajera del portal
+        # no pone la ejecución en rojo; se avisa y se conservan los datos anteriores.
+        # Tras 4 fallas seguidas pasa a ser un error.
+        fallas = estado.setdefault("fallas_portal", {})
+        fallas[fid] = fallas.get(fid, 0) + 1
+        tiene_datos = any(k.startswith(fid + "/") for k in estado["recursos"])
+        if tiene_datos and fallas[fid] < 4 and not fuente.get("opcional"):
+            resumen["avisos"].append(
+                f"{mensaje} — falla {fallas[fid]} de 4 toleradas; se conservan los datos ya validados")
+        else:
+            registrar_problema(fuente, resumen, mensaje)
         return
+
+    estado.setdefault("fallas_portal", {}).pop(fid, None)
+    if fuente.get("dataset_usado") and paquete:
+        estado["datasets_ok"][fid] = fuente["dataset_usado"]
 
     elegidos = []
     for r in recursos:
