@@ -1,4 +1,4 @@
-# Resumen de la ejecución (2026-12-18T13:31:12Z)
+# Resumen de la ejecución (2026-12-18T14:10:25Z)
 
 ## Archivos nuevos o actualizados: 0
 
@@ -6,15 +6,23 @@
 
 ## ⚠️ Archivos que cambiaron de estructura (NO se reemplazaron, revisar): 0
 
-## ❌ Errores: 1
-- snic_provincial: no se pudo consultar el portal (Response ended prematurely)
+## ❌ Errores: 0
 
 ## Avisos: 2
 - snic_departamental/snic-departamentos-mes-sexo.csv: no se pudo descargar (404 Client Error: Not Found for url: https://cloud-snic.minseg.gob.ar/Bases/SNIC/snic-departamentos-mes-sexo.csv) (archivo opcional)
 - snic_propiedad_sat/sat-propiedad-bu_2017-2024.csv: no se pudo descargar (404 Client Error: Not Found for url: https://cloud-snic.minseg.gob.ar/Bases/SAT/PROP/SAT-Propiedad-BU_2017-2024.csv) (fuente opcional)
 
-## Sin cambios desde la última ejecución: 9
+## Sin cambios desde la última ejecución: 18
 - snic_departamental/snic-departamentos-anual.csv
+- snic_provincial/snic-provincias.csv
+- snic_provincial/snic-provincias-delitos-personas-victimas-series.csv
+- snic_provincial/snic-provincias-delitos-personas-hechos-series.csv
+- snic_provincial/snic-provincias-delitos-propiedad-hechos-series.csv
+- snic_provincial/snic-provincias-delitos-estado-hechos-series.csv
+- snic_provincial/tasa-snic-provincias-delitos-personas-victimas-series.csv
+- snic_provincial/tasa-snic-provincias-delitos-personas-hechos-series.csv
+- snic_provincial/tasa-snic-provincias-delitos-propiedad-hechos-series.csv
+- snic_provincial/tasa-snic-provincias-delitos-estado-hechos-series.csv
 - snic_total_pais/snic-pais.csv
 - snic_total_pais/snic-pais-series.csv
 - snic_total_pais/tasa-snic-pais-series.csv
