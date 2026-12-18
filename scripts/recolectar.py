@@ -221,7 +221,11 @@ def procesar_recurso(fuente, paquete, recurso, estado, resumen):
     except Exception as e:
         fila.update(estado="ERROR_DESCARGA", detalle=str(e)[:300])
         anotar_historial(fila)
-        registrar_problema(fuente, resumen, f"{clave}: no se pudo descargar ({e})")
+        opc = fuente.get("recursos_opcionales")
+        if opc and re.search(opc, base, re.I):
+            resumen["avisos"].append(f"{clave}: no se pudo descargar ({e}) (archivo opcional)")
+        else:
+            registrar_problema(fuente, resumen, f"{clave}: no se pudo descargar ({e})")
         return
 
     huella = hashlib.sha256(contenido).hexdigest()
