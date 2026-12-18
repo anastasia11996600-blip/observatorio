@@ -21,6 +21,9 @@ datasets:
     # Último recurso: archivo en el servidor oficial del Ministerio de Seguridad
     urls_directas:
       - https://cloud-snic.minseg.gob.ar/Bases/SNIC/snic-departamentos-anual.csv
+    # El enlace "mes y sexo" que publica el portal da "no encontrado" en el servidor
+    # del ministerio (18/12/2026). Se sigue intentando, pero no pone la ejecución en rojo.
+    recursos_opcionales: "mes-sexo"
 
   - id: snic_provincial
     nombre: "SNIC - Provincial. Estadísticas criminales por provincias"
@@ -31,7 +34,8 @@ datasets:
       - seguridad-snic---provincial-estadisticas-criminales-republica-argentina-por-provincias
       - snic-provincial-estadisticas-criminales-en-la-republica-argentina-por-provincias
     formatos: [csv]
-    busqueda: "SNIC provincial estadisticas criminales"
+    busqueda: "SNIC"
+    titulo_patron: "SNIC.{0,5}Provincial"
 
   - id: snic_total_pais
     nombre: "SNIC - Total país. Estadísticas criminales en la República Argentina"
@@ -42,7 +46,8 @@ datasets:
       - seguridad-snic---total-pais-estadisticas-criminales-republica-argentina
       - seguridad_1
     formatos: [csv]
-    busqueda: "SNIC total pais estadisticas criminales"
+    busqueda: "SNIC"
+    titulo_patron: "SNIC.{0,5}Total pa"
 
   - id: snic_homicidios_sat
     nombre: "SNIC - Homicidios dolosos (Sistema de Alerta Temprana)"
