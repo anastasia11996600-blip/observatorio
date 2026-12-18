@@ -50,6 +50,13 @@ select{background:var(--panel2);color:var(--ink);border:1px solid var(--line);bo
 svg text{fill:var(--ink2);font-size:10px}
 .tip{position:absolute;pointer-events:none;background:#000;border:1px solid var(--line);border-radius:6px;padding:4px 6px;font-size:11px;color:var(--ink);display:none;z-index:2000}
 .leaflet-container{background:#0e0e0e;font:inherit}
+.etq{background:none;border:none;white-space:nowrap}
+.etq span{display:inline-block;transform:translate(-50%,-50%);color:#fff;font-weight:600;text-shadow:0 0 3px #000,0 0 6px #000,0 0 2px #000;letter-spacing:.02em}
+.etq.pais span{font-size:13px;letter-spacing:.18em;color:#f4f4f4}
+.etq.oceano span{font-size:12px;letter-spacing:.3em;color:#bfe3ff;font-style:italic;font-weight:500}
+.etq.islas span{font-size:13px;color:#fff}
+.etq.prov span{font-size:11px;color:#fff;font-weight:500}
+.leaflet-control-layers{background:var(--panel);color:var(--ink);border:1px solid var(--line)!important}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel);color:var(--ink)}
 .leaflet-tooltip{background:#000;color:var(--ink);border:1px solid var(--line)}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;z-index:3000;align-items:center;justify-content:center}
@@ -93,10 +100,26 @@ const fmt=new Intl.NumberFormat('es-AR');const fmt1=new Intl.NumberFormat('es-AR
 let M,D,S,P,F,casos=null,corr=null,calorH=null,calorC=null;
 const capas={};let tab='panorama';
 const mapa=L.map('mapa',{zoomControl:true,preferCanvas:true}).setView([-38,-63],4);
-L.tileLayer('https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/argenmap_oscuro@EPSG%3A3857@png/{z}/{x}/{y}.png',{tms:true,attribution:'Mapa base y límites: <a href="https://www.ign.gob.ar" target="_blank" rel="noopener">Instituto Geográfico Nacional</a>',maxZoom:18}).addTo(mapa);
+const ATR_IGN='Límites: <a href="https://www.ign.gob.ar" target="_blank" rel="noopener">Instituto Geográfico Nacional</a>';
+const baseSat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Imagen satelital: Esri, Maxar, Earthstar Geographics · '+ATR_IGN,maxZoom:18});
+const baseIGN=L.tileLayer('https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/capabaseargenmap@EPSG%3A3857@png/{z}/{x}/{y}.png',{tms:true,attribution:'Mapa base: '+ATR_IGN,maxZoom:18});
+const baseOsc=L.tileLayer('https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/argenmap_oscuro@EPSG%3A3857@png/{z}/{x}/{y}.png',{tms:true,attribution:'Mapa base: '+ATR_IGN,maxZoom:18});
+baseSat.addTo(mapa);
+mapa.createPane('etiquetas');mapa.getPane('etiquetas').style.zIndex=660;mapa.getPane('etiquetas').style.pointerEvents='none';
+const etiquetas=L.layerGroup();
+function etiqueta(lat,lon,txt,cls,minZ=0,maxZ=20){const m=L.marker([lat,lon],{pane:'etiquetas',interactive:false,icon:L.divIcon({className:'etq '+(cls||''),html:'<span>'+txt+'</span>',iconSize:null})});m._minZ=minZ;m._maxZ=maxZ;etiquetas.addLayer(m)}
+[[-16.5,-64.5,'BOLIVIA'],[-23.2,-58.4,'PARAGUAY'],[-14,-52,'BRASIL'],[-38.5,-72.6,'CHILE'],[-32.8,-56,'URUGUAY']].forEach(x=>etiqueta(x[0],x[1],x[2],'pais'));
+[[-40,-50,'OCÉANO ATLÁNTICO'],[-40,-82,'OCÉANO PACÍFICO']].forEach(x=>etiqueta(x[0],x[1],x[2],'oceano'));
+etiqueta(-51.75,-59.3,'Islas Malvinas (Arg.)','islas');
+etiqueta(-54.4,-36.6,'Islas Georgias del Sur (Arg.)','islas',4);
+etiqueta(-57.8,-26.5,'Islas Sandwich del Sur (Arg.)','islas',4);
+etiquetas.addTo(mapa);
+function filtrarEtiquetas(){const z=mapa.getZoom();etiquetas.eachLayer(m=>{const el=m.getElement();if(el)el.style.display=(z>=m._minZ&&z<=m._maxZ)?'':'none'})}
+mapa.on('zoomend',filtrarEtiquetas);mapa.whenReady(filtrarEtiquetas);
+L.control.layers({'Satelital híbrido':baseSat,'IGN Argenmap':baseIGN,'IGN oscuro':baseOsc},{'Nombres':etiquetas},{position:'topright'}).addTo(mapa);
 mapa.createPane('provPane');mapa.getPane('provPane').style.zIndex=450;mapa.getPane('provPane').style.pointerEvents='none';
 const $=s=>document.querySelector(s);
-const j=u=>fetch('datos/'+u).then(r=>r.json());
+const j=u=>fetch('datos/'+u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u+': '+r.status);return r.json()});
 function clase(v){if(v==null)return null;return Math.min(4,Math.floor(v/20))}
 function color(v){const c=clase(v);return c==null?'#2a2a2a':RAMPA[c]}
 function leyenda(t1,t2){return `<div class="leyenda">${RAMPA.map(c=>`<span style="background:${c}"></span>`).join('')}</div><div class="leyenda-t"><span>${t1}</span><span>${t2}</span></div>`}
@@ -109,7 +132,8 @@ function linea(vals,anios,noComp){ // mini serie SVG con años no comparables en
 
 async function init(){
   let PR;[M,D,S,P,F,PR]=await Promise.all([j('meta.json'),j('departamentos.geojson'),j('series.json'),j('panorama.json'),j('frontera.json'),j('provincias.geojson')]);
-  L.geoJSON(PR,{pane:'provPane',style:{color:'#cfcfcf',weight:1,opacity:.55,fill:false},interactive:false}).addTo(mapa);
+  L.geoJSON(PR,{pane:'provPane',style:{color:'#ffffff',weight:1.1,opacity:.7,fill:false},interactive:false}).addTo(mapa);
+  PR.features.forEach(f=>{const p=f.properties;if(p.lat==null)return;const n=p.nombre.replace('Ciudad Autónoma de Buenos Aires','CABA').replace(', Antártida e Islas del Atlántico Sur','');etiqueta(p.lat,p.lon,n,'prov',5)});filtrarEtiquetas();
   $('#subtitulo').textContent=`Datos oficiales · SNIC ${M.anio} · actualizado ${M.generado_utc} UTC`;
   $('#lista-deptos').innerHTML=D.features.map(f=>`<option value="${f.properties.nombre} — ${f.properties.provincia}">`).join('');
   document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>irA(b.dataset.t));
@@ -120,7 +144,7 @@ async function init(){
 function irA(t){tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));limpiar();({panorama,riesgo,frontera,calor,alertas,corredores})[t]()}
 
 function capaDeptos(valor,opts={}){
-  const l=L.geoJSON(D,{style:f=>{const v=valor(f.properties);const p=f.properties;return{fillColor:color(v),fillOpacity:v==null?(opts.tenue?0.05:0.35):0.82,color:p.volatil?'#9c9c9c':'#111',weight:p.volatil?0.8:0.4,dashArray:p.volatil?'2 2':null}},
+  const l=L.geoJSON(D,{style:f=>{const v=valor(f.properties);const p=f.properties;return{fillColor:color(v),fillOpacity:v==null?(opts.tenue?0.04:0.3):0.68,color:p.volatil?'#9c9c9c':'#111',weight:p.volatil?0.8:0.4,dashArray:p.volatil?'2 2':null}},
     onEachFeature:(f,ly)=>{ly.on('click',()=>ficha(f.properties.id));ly.bindTooltip(()=>{const p=f.properties,v=valor(p);return `<b>${p.nombre}</b> · ${p.provincia}<br>${opts.etiqueta||'Índice'}: ${v==null?'sin dato':fmt1.format(v)}${p.volatil?'<br><i>Baja población: tasas volátiles</i>':''}`},{sticky:true})}});
   capas.deptos=l.addTo(mapa);return l}
 
@@ -280,7 +304,7 @@ function fuentes(){
   <h3>Limitaciones</h3><div class="nota"><ul><li>Los datos reflejan lo que se denuncia y registra, no todo el delito que ocurre.</li><li>Delitos como narcotráfico o contrabando dependen mucho de la actividad de las fuerzas: más hechos puede significar más control.</li><li>En departamentos chicos, pocos hechos cambian mucho la tasa.</li><li>Departamentos sin datos: ${M.deptos_sin_dato.join(', ')}.</li></ul></div>`;
   $('#modal').style.display='flex';
 }
-init();
+init().catch(e=>{$('#subtitulo').textContent='No se pudieron cargar los datos del mapa';$('#lado').innerHTML=`<div class="aviso">No se encontraron los datos del mapa (carpeta docs/datos). Ejecutá el workflow "Recolectar datos oficiales" en GitHub Actions y recargá la página en unos minutos.<br><br><span class="nota">Detalle técnico: ${e.message}</span></div>`});
 </script>
 </body>
 </html>
