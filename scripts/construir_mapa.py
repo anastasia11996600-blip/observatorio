@@ -38,7 +38,27 @@ FUENTES_GEO = {
     "provincias.geojson": "https://infra.datos.gob.ar/georef/provincias.geojson",
     "pasos_frontera.json": WFS + "ign:pasos_de_fronteras_internacionales",
     "limite_internacional.json": WFS + "ign:linea_de_limite_FA004",
+    "puestos_control.json": WFS + "ign:controles_AH070",
+    "aeropuertos.json": WFS + "ign:puntos_de_transporte_aereo_GB005",
+    "puertos.json": WFS + "ign:puntos_de_puertos_y_muelles_BB005",
+    "rutas_nacionales.json": WFS + "ign:vial_nacional",
 }
+INFORME_SNIC = "https://cloud-snic.minseg.gob.ar/Informes/SNIC/Informe_SNIC_Nacional_{anio}.pdf"
+
+
+def categoria_control(nombre, tipo):
+    t = norm(f"{tipo or ''} {nombre or ''}")
+    if "aeropuerto" in t:
+        return None  # ya está en la capa de aeropuertos
+    for clave, cat in [("aduan", "Aduana"), ("migracion", "Migraciones"), ("gendarm", "Gendarmería"),
+                       ("caminera", "Policía caminera"), ("policia", "Policía"),
+                       ("sanitari", "Control sanitario"), ("fitosanit", "Control sanitario"),
+                       ("aliment", "Control sanitario"), ("complejo", "Paso / complejo fronterizo"),
+                       ("paso", "Paso / complejo fronterizo"), ("limitrofe", "Puesto limítrofe"),
+                       ("resguardo", "Aduana")]:
+        if clave in t:
+            return cat
+    return "Puesto de control"
 
 # ------------------------------------------------------------------ componentes del índice (códigos SNIC)
 COMPONENTES = {
@@ -292,6 +312,10 @@ def main():
         pasos.append({"nombre": p.get("nom_pfi"), "pais": (p.get("pvecino") or "").title(),
                       "tipo": p.get("cruce_pfi"), "categoria": p.get("cat_pfi"),
                       "fuerza": p.get("ffss_arg"), "habilitacion": p.get("hab_migr"),
+                      "modalidad": p.get("mod_migr"), "aduana": p.get("nom_adf"),
+                      "control_integrado": p.get("pres_aci"), "tipo_control_integrado": p.get("tipo_aci"),
+                      "centros_frontera": p.get("cant_cf"), "municipio": p.get("muni"),
+                      "codigo": p.get("cod_pfi"),
                       "lat": lat, "lon": lon, "depto": gid})
 
     validos_fr = [g for g in frontera if g in indice]
@@ -500,7 +524,10 @@ def main():
                           "casos": len(casos),
                           "rango": [min((c["fecha"] for c in casos), default=""),
                                     max((c["fecha"] for c in casos), default="")]},
-            "ign": {"fuente": "Límites, límite internacional y pasos de frontera internacionales",
+            "informe_snic": {"fuente": f"Informe del Sistema Nacional de Información Criminal {Y}",
+                             "organismo": "Ministerio de Seguridad Nacional - Dirección Nacional de Estadística Criminal",
+                             "url": INFORME_SNIC.format(anio=Y)},
+            "ign": {"fuente": "Límites, límite internacional, pasos de frontera, puestos de control, aeropuertos, puertos y red vial nacional",
                     "organismo": "Instituto Geográfico Nacional (IGN) / Georef",
                     "url": "https://www.ign.gob.ar"},
         },
@@ -515,7 +542,35 @@ def main():
     escribir("departamentos.geojson", {"type": "FeatureCollection", "features": features})
     escribir("series.json", series)
     escribir("panorama.json", panorama)
+    # infraestructura oficial (IGN) para la pestaña Frontera
+    def puntos(nombre_archivo):
+        return json.loads((GEO / nombre_archivo).read_text(encoding="utf-8"))["features"]
+    controles = []
+    for f in puntos("puestos_control.json"):
+        pr = f["properties"]
+        cat = categoria_control(pr.get("fna"), pr.get("gna"))
+        if cat and f.get("geometry"):
+            lon, lat = f["geometry"]["coordinates"][:2]
+            controles.append({"nombre": pr.get("fna") or pr.get("nam") or cat, "cat": cat,
+                              "lat": round(lat, 5), "lon": round(lon, 5)})
+    aeropuertos = [{"nombre": f["properties"].get("fna"), "tipo": f["properties"].get("gna"),
+                    "lat": round(f["geometry"]["coordinates"][1], 5), "lon": round(f["geometry"]["coordinates"][0], 5)}
+                   for f in puntos("aeropuertos.json") if f.get("geometry")]
+    puertos = [{"nombre": f["properties"].get("fna"),
+                "lat": round(f["geometry"]["coordinates"][1], 5), "lon": round(f["geometry"]["coordinates"][0], 5)}
+               for f in puntos("puertos.json") if f.get("geometry")]
+    por_ruta = defaultdict(list)
+    for f in puntos("rutas_nacionales.json"):
+        if f.get("geometry"):
+            por_ruta[f["properties"].get("rtn") or "s/n"].append(shape(f["geometry"]))
+    rutas = [{"ruta": r, "geom": redondear(unary_union(g).simplify(0.01), 3)} for r, g in por_ruta.items()]
+    # casos del MPF a menos de ~30 km de cada paso
+    for p in pasos:
+        p["casos_cerca"] = [i for i, c in enumerate(casos)
+                            if c["lat"] and abs(c["lat"] - p["lat"]) < 0.3 and abs(c["lon"] - p["lon"]) < 0.35]
     escribir("frontera.json", {"pasos": pasos, "limite": lim_simple})
+    escribir("frontera_infra.json", {"controles": controles, "aeropuertos": aeropuertos,
+                                     "puertos": puertos, "rutas": rutas})
     escribir("casos_mpf.json", casos)
     escribir("corredores.json", [{"origen": e["origen"], "destino": e["destino"], "o": e["o"], "d": e["d"],
                                   "tipo_o": e["tipo_o"], "tipo_d": e["tipo_d"], "casos": e["casos"],

@@ -77,6 +77,13 @@ datasets:
     filtro_nombre: "2023|2024|2025|2026"
 
 documentos:
+  - id: informe_snic
+    nombre: "Informe anual del Sistema Nacional de Información Criminal (SNIC)"
+    organismo: "Ministerio de Seguridad Nacional - Dirección Nacional de Estadística Criminal"
+    # Se busca el informe de cada año; los que todavía no se publicaron se ignoran.
+    url: "https://cloud-snic.minseg.gob.ar/Informes/SNIC/Informe_SNIC_Nacional_{anio}.pdf"
+    desde: 2025
+
   - id: procunar
     nombre: "PROCUNAR - Informes (Ministerio Público Fiscal)"
     organismo: "Ministerio Público Fiscal de la Nación - Procuraduría de Narcocriminalidad"

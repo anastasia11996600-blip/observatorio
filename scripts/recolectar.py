@@ -325,7 +325,34 @@ class Enlaces(HTMLParser):
                     self.hrefs.append(v)
 
 
+def procesar_documentos_directos(fuente, estado, resumen):
+    """Documentos con dirección conocida en el servidor oficial (p. ej. el Informe SNIC de cada año)."""
+    fid = fuente["id"]
+    anio = dt.datetime.now(dt.timezone.utc).year
+    urls = [fuente["url"].format(anio=a) for a in range(fuente.get("desde", anio - 1), anio + 1)]
+    destino = DIR_DOCS / fid
+    for url in urls:
+        if url in estado["documentos"]:
+            continue
+        try:
+            r = SESION.get(url, timeout=TIMEOUT)
+        except requests.RequestException:
+            continue
+        if r.status_code != 200 or not r.content.startswith(b"%PDF"):
+            continue  # todavía no publicado
+        destino.mkdir(parents=True, exist_ok=True)
+        nombre = nombre_seguro(Path(urlparse(url).path).name)
+        (destino / nombre).write_bytes(r.content)
+        estado["documentos"][url] = {"fuente": fuente["nombre"], "archivo": f"documentos/{fid}/{nombre}",
+                                     "sha256": hashlib.sha256(r.content).hexdigest(), "descargado_utc": AHORA}
+        anotar_historial({"fecha_utc": AHORA, "fuente": fid, "recurso": nombre, "url": url, "estado": "NUEVO",
+                          "sha256": estado["documentos"][url]["sha256"]})
+        resumen["documentos_nuevos"].append(nombre)
+
+
 def procesar_documentos(fuente, estado, resumen):
+    if fuente.get("url"):
+        return procesar_documentos_directos(fuente, estado, resumen)
     fid = fuente["id"]
     patron = re.compile(fuente.get("patron_pdf", "."))
     encontrados = set()
