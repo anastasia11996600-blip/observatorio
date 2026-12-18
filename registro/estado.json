@@ -4166,6 +4166,37 @@
       "separador_original": ",",
       "modificado_en_portal": "2026-06-01T00:00:00",
       "descargado_utc": "2026-12-18T12:47:46Z"
+    },
+    "snic_departamental/snic-departamentos-anual.csv": {
+      "fuente": "SNIC - Departamental. Estadísticas criminales por departamentos",
+      "organismo": "Ministerio de Seguridad Nacional - Dirección Nacional de Estadística Criminal",
+      "dataset_url": "https://datos.gob.ar/dataset/seguridad-snic---departamental-estadisticas-criminales-republica-argentina-por-departamentos",
+      "recurso": "Estadísticas criminales en la República Argentina por departamentos (panel) (.csv).",
+      "url": "https://cloud-snic.minseg.gob.ar/Bases/SNIC/snic-departamentos-anual.csv",
+      "sha256": "efa426a8a466803b44ee7dd755cd11c8ba728806a8feb159e36bbd1d14f3ca4c",
+      "filas": 569880,
+      "columnas": [
+        "anio",
+        "provincia_id",
+        "provincia_nombre",
+        "departamento_id",
+        "departamento_nombre",
+        "codigo_delito_snic_id",
+        "codigo_delito_snic_nombre",
+        "cantidad_hechos",
+        "cantidad_victimas",
+        "cantidad_victimas_masc",
+        "cantidad_victimas_fem",
+        "cantidad_victimas_sd",
+        "tasa_hechos",
+        "tasa_victimas",
+        "tasa_victimas_fem",
+        "tasa_victimas_masc"
+      ],
+      "codificacion_original": "utf-8-sig",
+      "separador_original": ";",
+      "modificado_en_portal": "2026-06-01T00:00:00",
+      "descargado_utc": "2026-12-18T13:19:42Z"
     }
   },
   "documentos": {
@@ -4176,5 +4207,5 @@
       "descargado_utc": "2026-12-17T18:33:44Z"
     }
   },
-  "ultima_ejecucion_utc": "2026-12-18T12:47:46Z"
+  "ultima_ejecucion_utc": "2026-12-18T13:19:42Z"
 }
