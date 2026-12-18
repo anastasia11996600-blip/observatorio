@@ -11,10 +11,16 @@ datasets:
     organismo: "Ministerio de Seguridad Nacional - Dirección Nacional de Estadística Criminal"
     portal: https://datos.gob.ar
     dataset:
+      - seguridad-snic---departamental-estadisticas-criminales-republica-argentina-por-departamentos
       - seguridad-snic-departamental-estadisticas-criminales-republica-argentina-por-departamentos
       - snic-departamental-estadisticas-criminales-en-la-republica-argentina-por-departamentos
     formatos: [csv]
-    busqueda: "SNIC departamental estadisticas criminales"
+    busqueda: "SNIC"
+    # Si ningún nombre funciona, se busca por el título que muestra el portal
+    titulo_patron: "SNIC.{0,5}Departamental"
+    # Último recurso: archivo en el servidor oficial del Ministerio de Seguridad
+    urls_directas:
+      - https://cloud-snic.minseg.gob.ar/Bases/SNIC/snic-departamentos-anual.csv
 
   - id: snic_provincial
     nombre: "SNIC - Provincial. Estadísticas criminales por provincias"
@@ -32,8 +38,9 @@ datasets:
     organismo: "Ministerio de Seguridad Nacional - Dirección Nacional de Estadística Criminal"
     portal: https://datos.gob.ar
     dataset:
+      # Nombre confirmado por el propio portal en la ejecución del 17/12/2026
+      - seguridad-snic---total-pais-estadisticas-criminales-republica-argentina
       - seguridad_1
-      - snic-total-pais-estadisticas-criminales-en-la-republica-argentina
     formatos: [csv]
     busqueda: "SNIC total pais estadisticas criminales"
 
