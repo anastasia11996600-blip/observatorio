@@ -37,6 +37,10 @@ jobs:
           ACEPTAR_CAMBIOS: ${{ inputs.aceptar_cambios }}
         run: python scripts/recolectar.py
 
+      - name: Construir el mapa
+        if: always()
+        run: python scripts/construir_mapa.py
+
       - name: Guardar los cambios en el repositorio
         if: always()
         run: |
